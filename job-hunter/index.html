@@ -508,6 +508,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   var tx=null;$('panel').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
   $('panel').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1));tx=null;});
   window.addEventListener('resize',moveTrain);
+  window.addEventListener('hashchange',function(){var i=STOPS.findIndex(function(s){return s.id===location.hash.slice(1);});if(i>=0&&i!==cur){go(i);$('ligne').scrollIntoView();}});
 
   /* ---------- chiffres ---------- */
   function buildImpact(){
