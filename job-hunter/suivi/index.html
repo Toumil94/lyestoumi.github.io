@@ -115,7 +115,8 @@ details.more .card{border:1px solid var(--rule);border-left-width:5px}
   function act(cls,label,cmd,id,msg){return '<a class="btn '+cls+'" data-toast="'+esc(msg)+'" href="'+mail(cmd,id)+'">'+label+'</a>';}
 
   function reason(r){r=r||'';
-    if(/CAPTCHA/i.test(r))return 'le site demande de prouver que tu n\'es pas un robot.';
+    if(/Business France|V\.I\.E/i.test(r))return 'c\'est un V.I.E : la candidature se fait depuis ton espace Business France (mon-vie-via), avec le CV et la lettre ci-dessous.';
+    if(/CAPTCHA|anti-robot|robot/i.test(r))return 'le site demande de prouver que tu n\'es pas un robot.';
     if(/compte/i.test(r))return 'le site demande de créer un compte candidat.';
     if(/linkedin|indeed/i.test(r))return 'la candidature passe par '+(/indeed/i.test(r)?'Indeed':'LinkedIn')+', à faire toi-même pour protéger ton compte.';
     if(/questions sans réponse/i.test(r))return 'le formulaire pose des questions auxquelles il ne peut pas répondre à ta place ('+esc(r.split(':').slice(1).join(':').trim())+').';
