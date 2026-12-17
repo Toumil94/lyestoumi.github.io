@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunter AI | Six agents qui postulent pour moi · Lyes Toumi</title>
+<meta name="description" content="Une équipe de six agents IA qui trouve les offres data en Suisse romande, les note, adapte mon CV et ma lettre, remplit les formulaires, suit les réponses et relance. Données réelles, mises à jour chaque jour.">
+<meta property="og:title" content="Job Hunter AI · la ligne de mes six agents de candidature">
+<meta property="og:description" content="Scout, Analyste, Rédacteur, Postulant, Relanceur, Tracker : suivez le trajet d'une offre, de l'annonce à l'entretien.">
+<meta property="og:image" content="../assets/lyes-toumi.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D52B1E'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F4F1;--ink:#16191D;--slate:#59626D;--rule:#D6D9D3;--red:#D52B1E;
+  --board:#1C2431;--tile:#323E52;--board-ink:#F1F1E8;--board-dim:#8D97A6;--amber:#FFD84D;--white:#FFFFFF;
+  --green:#1F7A4D;--gut:clamp(16px,4vw,56px);--max:1240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+.num{font-variant-numeric:tabular-nums}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(243,244,241,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px}
+.mark i{width:22px;height:22px;background:var(--red);position:relative;flex:none}
+.mark i::before,.mark i::after{content:"";position:absolute;background:#fff}
+.mark i::before{left:9px;top:4px;width:4px;height:14px}
+.mark i::after{left:4px;top:9px;width:14px;height:4px}
+.mark small{font-weight:500;color:var(--slate);font-size:15px}
+.navr{display:flex;align-items:center;gap:18px}
+.navr a{font-size:15px;color:var(--slate);text-decoration:none}
+.navr a:hover{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--ink)}
+.lang button{font-size:13px;font-weight:600;background:none;border:0;padding:5px 10px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+/* hero */
+.hero{padding:clamp(36px,6vw,80px) 0 clamp(44px,6vw,72px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:center}
+h1{font-stretch:115%;font-weight:850;font-size:clamp(42px,5.4vw,78px);line-height:.95;letter-spacing:-.033em;margin-bottom:24px}
+.lede{font-size:clamp(18px,1.9vw,21px);line-height:1.5;max-width:38ch;margin-bottom:28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;font-weight:650;font-size:16px;text-decoration:none;border:2px solid var(--ink);background:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.btn-solid{background:var(--ink);color:var(--paper)}
+.btn-solid:hover{background:var(--red);border-color:var(--red)}
+.btn-line:hover{background:var(--ink);color:var(--paper)}
+
+/* departure board */
+.board{background:var(--board);color:var(--board-ink);padding:18px 18px 14px;box-shadow:0 1px 0 #0a0e14,0 24px 48px -28px rgba(22,25,29,.55)}
+.board-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.board-top h2{font-stretch:80%;font-size:20px;font-weight:700}
+.clock{font-stretch:80%;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--amber)}
+.rows{display:flex;flex-direction:column;gap:7px;min-height:236px}
+.row{display:grid;grid-template-columns:52px 152px minmax(0,1fr);gap:12px;align-items:center;padding-top:7px;border-top:1px solid #2E3A4D}
+.row .time{font-stretch:80%;font-weight:700;font-size:16px;color:var(--amber);font-variant-numeric:tabular-nums}
+.row .msg{font-stretch:85%;font-size:15px;color:var(--board-ink);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.flaps{display:flex;gap:2px;overflow:hidden}
+.flap{flex:none;display:inline-flex;align-items:center;justify-content:center;width:.95em;height:1.42em;background:var(--tile);color:var(--board-ink);font-stretch:80%;font-weight:700;font-size:15px;position:relative}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#121820}
+.flap.turn{animation:turn .07s linear}
+@keyframes turn{0%{transform:scaleY(1)}50%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+.board-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--board-dim);padding-top:10px;margin-top:10px;border-top:1px solid #2E3A4D}
+.board-foot b{color:var(--amber);font-weight:600}
+
+/* sections */
+section{padding:clamp(52px,7vw,96px) 0;border-top:1px solid var(--rule)}
+h2.t{font-stretch:112%;font-weight:800;font-size:clamp(32px,4.4vw,54px);line-height:1.04;letter-spacing:-.022em}
+.sec-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);margin-bottom:clamp(28px,4vw,48px);align-items:end}
+.sec-head p{font-size:19px;color:var(--slate);max-width:54ch}
+
+/* the line */
+.line-wrap{position:relative}
+.line{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.line::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:23px;height:8px;background:var(--ink)}
+.stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:none;border:0;cursor:pointer;padding:0 4px 6px}
+.stop .dot{width:54px;height:54px;border-radius:50%;background:var(--paper);border:6px solid var(--ink);display:flex;align-items:center;justify-content:center;font-stretch:80%;font-weight:800;font-size:16px;transition:background .2s,color .2s,border-color .2s}
+.stop[aria-selected="true"] .dot{background:var(--red);border-color:var(--red);color:#fff}
+.stop b{font-size:17px;font-weight:700;line-height:1.2}
+.stop small{display:block;font-size:14px;color:var(--slate);line-height:1.3}
+@media (hover:hover){.stop:hover .dot{border-color:var(--red);color:var(--red)}.stop[aria-selected="true"]:hover .dot{color:#fff}}
+.train{position:absolute;z-index:2;left:0;top:19px;width:34px;height:16px;background:var(--red);border:2px solid var(--paper);border-radius:4px 9px 9px 4px;pointer-events:none;transition:transform .6s cubic-bezier(.65,0,.3,1)}
+.train::after{content:"";position:absolute;right:5px;top:3px;width:6px;height:6px;background:var(--paper);border-radius:1px}
+
+.panel{margin-top:26px;background:var(--white);border-left:6px solid var(--red);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:520px}
+.ptext{padding:28px 28px 24px;display:flex;flex-direction:column;gap:14px}
+.ptext .no{font-stretch:118%;font-weight:850;font-size:64px;line-height:.9;color:var(--red)}
+.ptext h3{font-stretch:108%;font-size:30px;font-weight:800;line-height:1.08}
+.ptext .role{color:var(--slate);font-size:16px;margin-top:-6px}
+.ptext p{max-width:52ch}
+.ptext dl{border-top:2px solid var(--ink)}
+.ptext dt{font-weight:700;font-size:15px;padding-top:12px}
+.ptext dd{font-size:16px;color:var(--ink);padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.pvis{background:var(--paper);border-left:1px solid var(--rule);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pvis .cap{font-size:14px;color:var(--slate);max-width:60ch}
+.pvis .cap b{color:var(--ink)}
+.pnav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--rule);padding:14px 28px}
+.pnav button{display:inline-flex;align-items:center;gap:8px;background:none;border:2px solid var(--ink);padding:9px 16px;font-weight:650;font-size:15px;cursor:pointer}
+.pnav button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.pnav button:disabled{opacity:.3;cursor:default}
+.pnav .go{background:var(--ink);color:var(--paper)}
+.pnav .go:hover:not(:disabled){background:var(--red)!important;border-color:var(--red)}
+.prog{flex:1;display:flex;gap:4px;max-width:240px}
+.prog i{flex:1;height:4px;background:var(--rule)}
+.prog i.on{background:var(--red)}
+.slide-in{animation:slidein .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slidein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+/* visuals */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.kpis div{padding:10px 12px 4px 0}
+.kpis div+div{padding-left:12px;border-left:1px solid var(--rule)}
+.kpis strong{display:block;font-stretch:115%;font-weight:850;font-size:clamp(28px,3vw,38px);line-height:1.05;letter-spacing:-.02em}
+.kpis div:first-child strong{color:var(--red)}
+.kpis span{font-size:14px;color:var(--slate);display:block;line-height:1.3}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:'Archivo',sans-serif;font-size:11px;fill:var(--slate)}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--slate);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;font-weight:550;padding:3px 10px;border:1px solid var(--ink);background:var(--white)}
+.chips.miss span{border-style:dashed;border-color:var(--slate);color:var(--slate);background:none}
+.chips span b{font-weight:700;margin-left:6px;font-variant-numeric:tabular-nums}
+
+.doc{background:var(--white);border:1px solid var(--rule);padding:16px 18px;font-size:15px;line-height:1.55}
+.doc .lab{display:block;font-size:13px;color:var(--slate);margin-bottom:6px}
+mark{background:#FFE98A;color:inherit;padding:0 2px}
+.doc.cv{border-left:4px solid var(--ink)}
+.arrow{align-self:center;font-weight:800;color:var(--red);font-size:22px;line-height:1}
+.reject{border-left:4px solid var(--red)}
+.reject s{color:var(--red);text-decoration-thickness:2px}
+.reject em{font-style:normal;font-size:13px;font-weight:650;color:var(--red);display:block;margin-top:6px}
+
+.form{background:var(--white);border:1px solid var(--rule);padding:18px;display:grid;gap:10px;position:relative;overflow:hidden}
+.form label{font-size:13px;color:var(--slate);display:block}
+.form .f{border:1px solid var(--rule);padding:7px 10px;min-height:38px;font-size:15px;background:var(--paper)}
+.form .f.typing::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .file{display:flex;align-items:center;gap:8px}
+.form .file span{font-weight:650}
+.form .tick{display:flex;align-items:center;gap:8px;font-size:14px}
+.form .tick i{width:18px;height:18px;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800}
+.stamp{position:absolute;right:16px;bottom:16px;transform:rotate(-7deg) scale(.6);opacity:0;border:3px solid var(--red);color:var(--red);font-stretch:90%;font-weight:850;font-size:18px;padding:6px 12px;background:rgba(255,255,255,.92);transition:all .35s cubic-bezier(.2,1.6,.4,1)}
+.stamp.on{opacity:1;transform:rotate(-7deg) scale(1)}
+.paths{display:grid;gap:6px;font-size:15px}
+.paths div{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.paths b{font-weight:700}
+
+.inbox{background:var(--white);border:1px solid var(--rule)}
+.mail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 14px;border-top:1px solid var(--rule);align-items:center;opacity:.25;transition:opacity .35s}
+.mail:first-child{border-top:0}
+.mail.on{opacity:1}
+.mail b{display:block;font-size:15px}
+.mail small{display:block;font-size:13px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border:2px solid currentColor;white-space:nowrap}
+.tag.ok{color:var(--slate)}.tag.no{color:var(--ink)}.tag.yes{color:var(--green)}.tag.code{color:var(--red)}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:6px solid var(--ink)}
+.days div{padding:10px 10px 0 0}
+.days div+div{padding-left:10px;border-left:1px solid var(--rule)}
+.days b{display:block;font-stretch:115%;font-weight:850;font-size:26px;color:var(--red);line-height:1.1}
+.days span{font-size:14px;color:var(--slate);line-height:1.35;display:block}
+
+.funnel{display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:15px}
+.fr .bar{height:26px;background:var(--rule);position:relative}
+.fr .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fr:last-child .bar i{background:var(--red)}
+.fr b{text-align:right;font-variant-numeric:tabular-nums}
+.lock{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--rule);padding:14px 16px;font-size:15px}
+.lock svg{flex:none;margin-top:2px}
+
+/* impact + under the hood */
+.impact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.impact div{padding:22px 20px 24px 0;border-right:1px solid var(--rule)}
+.impact div+div{padding-left:20px}
+.impact div:last-child{border-right:0}
+.impact strong{display:block;font-stretch:118%;font-weight:850;font-size:clamp(40px,5vw,62px);line-height:1.05;letter-spacing:-.03em;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.impact div:first-child strong{color:var(--red)}
+.impact span{color:var(--slate);font-size:16px;display:block;max-width:28ch}
+.daily{margin-top:36px}
+.hood{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,64px)}
+.rules{list-style:none;border-top:2px solid var(--ink)}
+.rules li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.rules b{font-weight:700}
+.rules span{color:var(--slate)}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px}
+.stack span{font-size:14px;font-weight:550;padding:4px 10px;border:1px solid var(--rule);color:var(--ink);background:var(--white)}
+.side p{margin-bottom:12px;max-width:46ch}
+footer{border-top:1px solid var(--rule);padding:28px 0 40px;font-size:15px;color:var(--slate)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero-grid,.sec-head,.hood{grid-template-columns:1fr}
+  .panel{grid-template-columns:1fr;min-height:0}
+  .pvis{border-left:0;border-top:1px solid var(--rule)}
+  .impact{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .impact div:nth-child(2){border-right:0}
+  .impact div:nth-child(3){padding-left:0}
+  .impact div:nth-child(n+3){border-top:1px solid var(--rule)}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .navr a{display:none}
+  .line{grid-template-columns:repeat(6,minmax(64px,1fr))}
+  .line-scroll{overflow-x:auto;margin:0 calc(-1*var(--gut));padding:0 var(--gut)}
+  .line-scroll .line-wrap{min-width:440px}
+  .stop .dot{width:44px;height:44px;border-width:5px;font-size:14px}
+  .line::before{top:18px;height:6px}
+  .train{top:13px}
+  .stop b{font-size:14px}.stop small{display:none}
+  .ptext{padding:22px 18px 18px}.pvis{padding:18px}.pnav{padding:12px 18px}
+  .ptext .no{font-size:48px}.ptext h3{font-size:25px}
+  .row{grid-template-columns:44px minmax(0,1fr);gap:4px 8px}
+  .row .msg{grid-column:1/-1}
+  .rows{min-height:0}
+  .flap{font-size:13px}
+  .rules li,.paths div{grid-template-columns:1fr;gap:2px}
+  .fr{grid-template-columns:104px minmax(0,1fr) 44px;font-size:14px}
+  .prog{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Navigation">
+  <div class="wrap">
+    <a class="mark" href="../"><i aria-hidden="true"></i>Lyes Toumi <small data-en="· portfolio">· portfolio</small></a>
+    <div class="navr">
+      <a href="#ligne" data-en="The agents">Les agents</a>
+      <a href="#chiffres" data-en="Numbers">Chiffres</a>
+      <a href="https://github.com/Toumil94/job-hunter-ai" target="_blank" rel="noopener" data-en="Code">Code</a>
+      <div class="lang" role="group" aria-label="Langue"><button data-set="fr" aria-pressed="true">FR</button><button data-set="en" aria-pressed="false">EN</button></div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 data-en="Six agents apply for jobs while I work.">Six agents postulent pendant que je travaille.</h1>
+      <p class="lede" data-en="I built a small team of AI agents that runs my job search in French-speaking Switzerland every morning: it finds offers, scores them, tailors my CV and cover letter, fills in the application and follows up. The board on the right shows what they really did today.">J'ai construit une petite équipe d'agents IA qui mène ma recherche d'emploi en Suisse romande chaque matin : elle trouve les offres, les note, adapte mon CV et ma lettre, remplit la candidature et relance. Le tableau à droite montre ce qu'ils ont vraiment fait aujourd'hui.</p>
+      <div class="cta">
+        <a class="btn btn-solid" href="#ligne" data-en="Follow an offer">Suivre une offre</a>
+        <a class="btn btn-line" href="https://github.com/Toumil94/job-hunter-ai" target="_blank" rel="noopener" data-en="See the code">Voir le code</a>
+      </div>
+    </div>
+    <div class="board" aria-label="Dernières actions des agents">
+      <div class="board-top"><h2 data-en="Departures · Job Hunter">Départs · Job Hunter</h2><span class="clock" id="clock">--:--</span></div>
+      <div class="rows" id="rows"></div>
+      <div class="board-foot"><span id="fresh">…</span><span id="mode"></span></div>
+    </div>
+  </div>
+</header>
+
+<section id="ligne">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t" data-en="One offer, six stops">Une offre, six arrêts</h2>
+      <p data-en="Each stop is an agent with one job. Click a stop, use the arrows or swipe: every slide says what the agent does, why it matters, and shows its real numbers.">Chaque arrêt est un agent avec une seule mission. Touchez un arrêt, utilisez les flèches ou glissez : chaque étape explique ce que fait l'agent, à quoi il sert, et montre ses vrais chiffres.</p>
+    </div>
+    <div class="line-scroll"><div class="line-wrap">
+      <div class="line" id="line" role="tablist" aria-label="Les six agents"></div>
+      <span class="train" id="train" aria-hidden="true"></span>
+    </div></div>
+    <div class="panel" id="panel" role="tabpanel" aria-live="polite">
+      <div class="ptext" id="ptext"></div>
+      <div class="pvis" id="pvis"></div>
+      <div class="pnav">
+        <button id="prev" aria-label="Agent précédent">←</button>
+        <div class="prog" id="prog" aria-hidden="true"></div>
+        <span class="num" id="pcount" style="white-space:nowrap"></span>
+        <button class="go" id="next"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="chiffres">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t" data-en="What the line carried">Ce que la ligne a transporté</h2>
+      <p id="since" data-en="Totals since the agents started. Company names are never published: only anonymous numbers leave my private database.">Cumul depuis la mise en service. Aucun nom d'entreprise n'est publié : seuls des chiffres anonymes sortent de ma base privée.</p>
+    </div>
+    <div class="impact" id="impact"></div>
+    <div class="daily chart" id="daily"></div>
+  </div>
+</section>
+
+<section id="capot">
+  <div class="wrap hood">
+    <div>
+      <h2 class="t" style="margin-bottom:24px" data-en="The rules they follow">Les règles qu'ils respectent</h2>
+      <ul class="rules">
+        <li><b data-en="Nothing invented">Rien d'inventé</b><span data-en="The CV and letter can only use what is in my master profile. Any technology or figure that isn't there gets the text rejected and rewritten.">Le CV et la lettre ne peuvent citer que ce qui est dans mon profil maître. Une techno ou un chiffre absent, et le texte est refusé puis réécrit.</span></li>
+        <li><b data-en="No lying in forms">Pas de mensonge dans les formulaires</b><span data-en="A mandatory question without an honest answer stops the application and sends it to me.">Une question obligatoire sans réponse honnête arrête la candidature et me la transmet.</span></li>
+        <li><b data-en="No workarounds">Pas de contournement</b><span data-en="A CAPTCHA or a LinkedIn login: the agent stops and emails me the link, the CV and the letter.">Un CAPTCHA ou une connexion LinkedIn : l'agent s'arrête et m'envoie le lien, le CV et la lettre par e-mail.</span></li>
+        <li><b data-en="No spam">Pas de spam</b><span data-en="8 applications a day at most, one per company per month, a pause switch, and a dry-run mode where nothing is sent.">8 candidatures par jour au maximum, une par entreprise et par mois, un interrupteur de pause, et un mode simulation où rien n'est envoyé.</span></li>
+        <li><b data-en="Private data stays private">Données privées protégées</b><span data-en="My tracking is encrypted (AES-256) before it leaves GitHub. This page only receives anonymous totals.">Mon suivi est chiffré (AES-256) avant de quitter GitHub. Cette page ne reçoit que des totaux anonymes.</span></li>
+      </ul>
+    </div>
+    <div class="side">
+      <h2 class="t" style="margin-bottom:18px" data-en="Under the hood">Sous le capot</h2>
+      <p data-en="Python agents scheduled by GitHub Actions, free LLMs (Groq, Gemini as backup), a real browser driven by Playwright for the forms, and my Gmail for sending, reading replies and verification codes. Total cost: zero.">Des agents Python lancés par GitHub Actions, des LLM gratuits (Groq, Gemini en secours), un vrai navigateur piloté par Playwright pour les formulaires, et mon Gmail pour envoyer, lire les réponses et les codes de vérification. Coût total : zéro.</p>
+      <div class="stack"><span>Python</span><span>Playwright</span><span>LLM · Groq</span><span>Gemini</span><span>GitHub Actions</span><span>SQLite</span><span>Jinja2 → PDF</span><span>Gmail IMAP/SMTP</span><span>AES-GCM</span><span>pytest</span></div>
+      <a class="btn btn-solid" href="https://github.com/Toumil94/job-hunter-ai" target="_blank" rel="noopener" data-en="Read the code on GitHub">Lire le code sur GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span data-en="Built in Geneva by Lyes Toumi, data engineer.">Conçu à Genève par Lyes Toumi, ingénieur data.</span><a href="../" data-en="Back to the portfolio">Retour au portfolio</a></div></footer>
+
+<script>
+(function(){
+  var DATA='https://raw.githubusercontent.com/Toumil94/job-hunter-ai/data/public/stats.json';
+  var lang='fr', S=null, cur=0;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function L(fr,en){return lang==='en'?en:fr;}
+  function $(id){return document.getElementById(id);}
+  function n(x){return (x||0).toLocaleString(lang==='en'?'en-GB':'fr-CH');}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  /* Exemple affiché tant que les agents n'ont rien publié */
+  var EXAMPLE={example:true,mode:'dry_run',generated_at:null,
+    totals:{found:184,analysed:184,prefiltered:61,retained:23,documents:16,forms_filled:9,applied:0,needs_you:5,followups:0,response_rate:0,interviews:0},
+    daily:Array.from({length:30},function(_,i){var d=new Date(Date.now()-(29-i)*864e5);return {date:d.toISOString().slice(0,10),found:[3,8,6,0,0,9,7,5,8,4,0,0,7,9,6,5,8,0,0,6,9,7,8,5,0,0,8,9,7,6][i],retained:[0,1,1,0,0,2,1,0,1,1,0,0,1,2,1,0,1,0,0,1,2,1,1,0,0,0,2,1,1,1][i]};}),
+    score_hist:[0,2,4,9,14,28,31,22,11,2],sources:{adzuna:112,jooble:72},
+    top_skills_matched:[['SQL',58],['Power BI',41],['Python',39],['Azure',22],['Databricks',14],['DAX',12]],
+    top_skills_missing:[['Allemand',19],['Airflow',9],['Kafka',6],['Java',5]],
+    feed:[{at:'',agent:'Scout',text:'Data Analyst junior trouvée via adzuna'},{at:'',agent:'Analyste',text:'BI Developer notée 82/100'},{at:'',agent:'Rédacteur',text:'CV et lettre prêts pour BI Developer'},{at:'',agent:'Postulant',text:'formulaire rempli (simulation) · BI Developer'},{at:'',agent:'Analyste',text:'Senior Data Engineer écartée sans IA (titre : « senior »)'},{at:'',agent:'Relanceur',text:'e-mail classé · Data Analyst'}]};
+
+  /* ---------- tableau des départs ---------- */
+  var CH=' ABCDEFGHIJKLMNOPQRSTUVWXYZÉ0123456789';
+  var AG_EN={Scout:'SCOUT',Analyste:'ANALYST',Rédacteur:'WRITER',Postulant:'APPLIER',Relanceur:'FOLLOW-UP',Tracker:'TRACKER'};
+  function spin(el,target,delay){
+    if(reduce){el.textContent=target;return;}
+    var start=Math.floor(Math.random()*CH.length),steps=5+Math.floor(Math.random()*9),k=0;
+    el.textContent='A';
+    setTimeout(function step(){k++;el.classList.remove('turn');void el.offsetWidth;el.classList.add('turn');
+      if(k>=steps){el.textContent=target;return;}var c=CH[(start+k)%CH.length];el.textContent=c===' '?'A':c;setTimeout(step,65);},delay);
+  }
+  function hhmm(iso){if(!iso)return '--:--';try{return new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'}).format(new Date(iso));}catch(e){return '--:--';}}
+  function trText(t){
+    if(lang!=='en')return t;
+    return t.replace(/trouvée via/,'found on').replace(/notée/,'scored').replace(/écartée sans IA/,'filtered out without AI')
+      .replace(/CV et lettre prêts pour/,'CV and letter ready for').replace(/formulaire rempli \(simulation\)/,'form filled (dry run)')
+      .replace(/candidature envoyée/,'application sent').replace(/dossier transmis à Lyes/,'handed over to Lyes')
+      .replace(/invitation à un entretien/,'interview invitation').replace(/réponse négative classée/,'rejection filed')
+      .replace(/e-mail classé/,'email filed').replace(/^relance/,'follow-up').replace(/titre : /,'title: ').replace(/exigence : /,'requirement: ');
+  }
+  function buildBoard(){
+    var rows=$('rows');rows.innerHTML='';
+    (S.feed||[]).slice(0,6).forEach(function(e,ri){
+      var row=document.createElement('div');row.className='row';
+      var t=document.createElement('span');t.className='time';t.textContent=hhmm(e.at);
+      var f=document.createElement('div');f.className='flaps';
+      var word=lang==='en'?(AG_EN[e.agent]||e.agent.toUpperCase()):e.agent.toUpperCase();
+      f.setAttribute('aria-label',word);
+      for(var i=0;i<word.length;i++){var c=document.createElement('span');c.className='flap';c.setAttribute('aria-hidden','true');f.appendChild(c);spin(c,word[i],ri*120+i*30);}
+      var m=document.createElement('span');m.className='msg';m.textContent=trText(e.text);
+      row.appendChild(t);row.appendChild(f);row.appendChild(m);rows.appendChild(row);
+    });
+    if(!(S.feed||[]).length)rows.innerHTML='<div class="row"><span class="time">--:--</span><span></span><span class="msg">'+L('Premier passage des agents demain à 6 h 37.','First run tomorrow at 6:37.')+'</span></div>';
+    var fresh=$('fresh');
+    if(S.example)fresh.innerHTML=L('Exemple : données réelles dès le premier passage','Example: real data after the first run');
+    else{var mins=Math.round((Date.now()-new Date(S.generated_at))/6e4),ago=mins<60?mins+' min':Math.round(mins/60)+' h';
+      fresh.innerHTML=L('Publié par les agents il y a <b>'+ago+'</b>','Published by the agents <b>'+ago+'</b> ago');}
+    $('mode').textContent=S.mode==='live'?L('Envoi réel','Live sending'):L('Mode simulation : rien n\'est envoyé','Dry run: nothing is sent');
+  }
+  function tick(){try{$('clock').textContent=new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'}).format(new Date());}catch(e){}}
+  tick();setInterval(tick,15000);
+
+  /* ---------- graphiques ---------- */
+  function narrow(){return window.innerWidth<640;}
+  function bars(daily,h){
+    var w=narrow()?360:600;h=narrow()?Math.round(h*.8):h;var pad=22,max=Math.max(1,Math.max.apply(null,daily.map(function(d){return d.found;}))),bw=(w-pad)/daily.length;
+    var s='<svg viewBox="0 0 '+w+' '+(h+24)+'" role="img" aria-label="'+L('Offres trouvées par jour','Offers found per day')+'">';
+    [0,.5,1].forEach(function(f){var y=h-f*(h-8);s+='<line x1="'+pad+'" x2="'+w+'" y1="'+y+'" y2="'+y+'" stroke="#D6D9D3"/><text x="0" y="'+(y+4)+'">'+Math.round(f*max)+'</text>';});
+    daily.forEach(function(d,i){var x=pad+i*bw+1,hf=(d.found/max)*(h-8),hr=(d.retained/max)*(h-8);
+      s+='<rect x="'+x+'" y="'+(h-hf)+'" width="'+(bw-3)+'" height="'+hf+'" fill="#16191D"><title>'+d.date+' : '+d.found+'</title></rect>';
+      if(hr)s+='<rect x="'+x+'" y="'+(h-hr)+'" width="'+(bw-3)+'" height="'+hr+'" fill="#D52B1E"/>';
+      if(i%7===2||i===daily.length-1)s+='<text x="'+x+'" y="'+(h+16)+'">'+d.date.slice(8,10)+'.'+d.date.slice(5,7)+'</text>';});
+    return s+'</svg>';
+  }
+  function hist(hs){
+    var w=narrow()?360:600,h=narrow()?150:170,max=Math.max(1,Math.max.apply(null,hs)),bw=w/10;
+    var s='<svg viewBox="0 0 '+w+' '+(h+58)+'" role="img" aria-label="'+L('Répartition des scores','Score distribution')+'">';
+    var tx=7.5*bw;s+='<text x="'+(tx+4)+'" y="12" text-anchor="middle" style="fill:#D52B1E;font-weight:700">'+L('seuil 75 : on postule','75 threshold: apply')+'</text><g transform="translate(0,18)">';
+    hs.forEach(function(v,i){var hh=(v/max)*(h-14),x=i*bw+2;s+='<rect x="'+x+'" y="'+(h-hh)+'" width="'+(bw-6)+'" height="'+hh+'" fill="'+(i>=7?'#D52B1E':'#16191D')+'" opacity="'+(i>=7?1:.85)+'"/>'+
+      '<text x="'+(x+bw/2-10)+'" y="'+(h-hh-4)+'" style="fill:#16191D;font-weight:700">'+(v||'')+'</text><text x="'+(x+2)+'" y="'+(h+16)+'">'+(i*10)+'</text>';});
+    s+='<line x1="'+tx+'" x2="'+tx+'" y1="0" y2="'+(h+2)+'" stroke="#D52B1E" stroke-width="2" stroke-dasharray="5 4"/>';
+    return s+'<text x="0" y="'+(h+34)+'">'+L('score sur 100','score out of 100')+'</text></g></svg>';
+  }
+  function chips(list,cls){return '<div class="chips '+(cls||'')+'">'+list.map(function(p){return '<span>'+esc(p[0])+'<b>'+p[1]+'</b></span>';}).join('')+'</div>';}
+  function kpis(items){return '<div class="kpis">'+items.map(function(k){return '<div><strong class="num">'+k[0]+'</strong><span>'+k[1]+'</span></div>';}).join('')+'</div>';}
+
+  /* ---------- les six arrêts ---------- */
+  var timers=[];
+  function later(fn,ms){timers.push(setTimeout(fn,reduce?0:ms));}
+  var STOPS=[
+    {id:'scout',fr:{n:'Scout',s:'trouve',r:'Agent 1 · tous les matins à 6 h 37'},en:{n:'Scout',s:'finds',r:'Agent 1 · every morning at 6:37'},
+     what:['Il interroge les sites d\'emploi par leurs accès officiels (Adzuna, Jooble) et les pages carrières des entreprises. Il garde Genève, Vaud et le télétravail, et supprime les doublons.','It queries job sites through their official APIs (Adzuna, Jooble) and companies\' career pages. It keeps Geneva, Vaud and remote, and removes duplicates.'],
+     why:['Je ne passe plus une heure par jour sur cinq sites différents.','I no longer spend an hour a day on five different sites.'],
+     vis:function(){var t=S.totals,src=Object.keys(S.sources||{}).map(function(k){return [k,S.sources[k]];});
+       return kpis([[n(t.found),L('offres lues','offers read')],[n(S.daily.slice(-7).reduce(function(a,d){return a+d.found;},0)),L('ces 7 derniers jours','in the last 7 days')],[src.length,L('sources actives','active sources')]])+
+       '<div class="chart">'+bars(S.daily,170)+'</div><div class="legend"><span><i style="background:#16191D"></i>'+L('trouvées','found')+'</span><span><i style="background:#D52B1E"></i>'+L('retenues (score ≥ 75)','kept (score ≥ 75)')+'</span></div>'+
+       chips(src)+'<p class="cap"><b>'+L('Ce que vous voyez :','What you see:')+'</b> '+L('le nombre d\'offres trouvées chaque jour sur 30 jours. Les week-ends sont calmes, les recruteurs publient surtout du lundi au jeudi.','offers found each day over 30 days. Weekends are quiet: recruiters mostly post Monday to Thursday.')+'</p>';}},
+    {id:'analyst',fr:{n:'Analyste',s:'trie',r:'Agent 2 · juste après le Scout'},en:{n:'Analyst',s:'sorts',r:'Agent 2 · right after the Scout'},
+     what:['D\'abord un filtre sans IA écarte l\'évident (poste senior, 5 ans requis, allemand exigé). Ensuite un LLM gratuit lit le reste et donne une note sur 100, avec les compétences qui collent et celles qui manquent.','First a rule-based filter drops the obvious misses (senior roles, 5+ years, German required). Then a free LLM reads the rest and gives a score out of 100, with matching and missing skills.'],
+     why:['Je ne postule qu\'aux offres où mon profil a une vraie chance, et je vois ce qui me manque le plus souvent.','I only apply where my profile has a real chance, and I can see which skills I miss most often.'],
+     vis:function(){var t=S.totals;
+       return kpis([[n(t.analysed),L('offres notées','offers scored')],[n(t.prefiltered),L('écartées sans IA','dropped without AI')],[n(t.retained),L('au-dessus de 75','above 75')]])+
+       '<div class="chart">'+hist(S.score_hist)+'</div><p class="cap"><b>'+L('Compétences demandées que j\'ai :','Requested skills I have:')+'</b></p>'+chips(S.top_skills_matched||[])+
+       '<p class="cap"><b>'+L('Ce qui me manque le plus souvent :','What I miss most often:')+'</b> '+L('c\'est ma liste de choses à apprendre.','that is my learning list.')+'</p>'+chips(S.top_skills_missing||[],'miss');}},
+    {id:'writer',fr:{n:'Rédacteur',s:'adapte',r:'Agent 3 · pour chaque offre retenue'},en:{n:'Writer',s:'tailors',r:'Agent 3 · for each kept offer'},
+     what:['Il réordonne mon vrai parcours pour l\'offre, reprend ses mots-clés pour passer les logiciels de tri (ATS) et écrit une lettre courte. Le CV sort au format suisse, avec photo, en PDF lisible par une machine.','It reorders my real experience for the offer, reuses its keywords to get through screening software (ATS) and writes a short letter. The CV comes out in Swiss format, with a photo, as a machine-readable PDF.'],
+     why:['Un CV adapté en 20 secondes au lieu de 30 minutes, sans jamais mentir sur mes compétences.','A tailored CV in 20 seconds instead of 30 minutes, without ever lying about my skills.'],
+     vis:function(){
+       return '<div class="doc"><span class="lab">'+L('Extrait de l\'offre','From the job ad')+'</span>'+L('Vous construisez des tableaux de bord <mark>Power BI</mark> pour les équipes métier et préparez les données en <mark>SQL</mark> sur <mark>Databricks</mark>. Connaissance de Kubernetes appréciée.','You build <mark>Power BI</mark> dashboards for business teams and prepare data in <mark>SQL</mark> on <mark>Databricks</mark>. Kubernetes is a plus.')+'</div>'+
+       '<span class="arrow" aria-hidden="true">↓</span>'+
+       '<div class="doc cv"><span class="lab">'+L('Ligne du CV, remontée en premier','CV line, moved to the top')+'</span>'+L('30 à 40 tableaux de bord créés ou repris sur <mark>Power BI</mark>, SAP BusinessObjects et Qlik ; données préparées en <mark>SQL</mark> et PySpark sur <mark>Databricks</mark>.','Built or took over 30 to 40 dashboards on <mark>Power BI</mark>, SAP BusinessObjects and Qlik; data prepared in <mark>SQL</mark> and PySpark on <mark>Databricks</mark>.')+'</div>'+
+       '<div class="doc reject"><span class="lab">'+L('Phrase proposée par l\'IA','Sentence suggested by the AI')+'</span>'+L('J\'ai déployé des pipelines sur <s>Kubernetes</s>.','I deployed pipelines on <s>Kubernetes</s>.')+'<em>'+L('Refusée : Kubernetes n\'est pas dans mon profil. Texte réécrit.','Rejected: Kubernetes is not in my profile. Text rewritten.')+'</em></div>'+
+       kpis([[n(S.totals.documents),L('dossiers CV + lettre','CV + letter packs')],['0',L('compétence inventée','invented skills')],['~20 s',L('par dossier','per pack')]]);}},
+    {id:'applier',fr:{n:'Postulant',s:'postule',r:'Agent 4 · 8 candidatures par jour au plus'},en:{n:'Applier',s:'applies',r:'Agent 4 · 8 applications a day at most'},
+     what:['Il ouvre l\'annonce dans un vrai navigateur, suit le bouton « Postuler » jusqu\'au formulaire, le remplit, joint le CV et la lettre. Si le site envoie un code par e-mail, il le lit dans ma boîte. Si l\'annonce donne une adresse, il postule par e-mail.','It opens the ad in a real browser, follows the "Apply" button to the form, fills it in and attaches the CV and letter. If the site emails a code, it reads it from my inbox. If the ad gives an address, it applies by email.'],
+     why:['Les formulaires qui redemandent tout ce qui est dans le CV, c\'est fini. Quand il bloque, il me prépare tout pour finir en deux minutes depuis mon téléphone.','No more forms asking for everything already in my CV. When it gets stuck, it prepares everything so I can finish in two minutes on my phone.'],
+     vis:function(){
+       var t=S.totals;
+       return '<div class="form" id="demoform"><div class="two"><div><label>'+L('Prénom','First name')+'</label><div class="f" data-v="Lyes"></div></div><div><label>'+L('Nom','Last name')+'</label><div class="f" data-v="Toumi"></div></div></div>'+
+       '<div><label>'+L('E-mail','Email')+'</label><div class="f" data-v="toumilyes15@gmail.com"></div></div>'+
+       '<div><label>'+L('Permis de travail en Suisse ?','Swiss work permit?')+'</label><div class="f" data-v="'+L('Oui, permis B','Yes, B permit')+'"></div></div>'+
+       '<div class="file"><label style="margin:0">CV</label><span id="cvf"></span></div>'+
+       '<div class="tick"><i id="consent"></i>'+L('J\'accepte la politique de confidentialité','I accept the privacy policy')+'</div>'+
+       '<span class="stamp" id="stamp">'+(S.mode==='live'?L('Envoyée','Sent'):L('Prêt · pas de clic final','Ready · no final click'))+'</span></div>'+
+       kpis([[n(t.forms_filled+t.applied),L('formulaires remplis','forms filled')],[n(t.applied),L('envoyées','sent')],[n(t.needs_you),L('transmises à moi','handed to me')]])+
+       '<div class="paths"><div><b>'+L('Formulaire simple','Simple form')+'</b><span>'+L('rempli et envoyé seul','filled and sent on its own')+'</span></div><div><b>'+L('Code par e-mail','Email code')+'</b><span>'+L('lu dans Gmail, saisi tout seul','read in Gmail, typed in')+'</span></div><div><b>'+L('CAPTCHA, LinkedIn','CAPTCHA, LinkedIn')+'</b><span>'+L('arrêt : je reçois lien, CV et lettre','stops: I get the link, CV and letter')+'</span></div></div>';},
+     play:function(){
+       var fields=[].slice.call(document.querySelectorAll('#demoform .f')),delay=200;
+       fields.forEach(function(f){var v=f.dataset.v;later(function(){f.classList.add('typing');},delay);
+         for(var i=1;i<=v.length;i++)(function(i){later(function(){f.textContent=v.slice(0,i);},delay+i*38);})(i);
+         delay+=v.length*38+180;later(function(){f.classList.remove('typing');},delay);});
+       later(function(){var c=$('cvf');if(c)c.textContent='📎 CV_Lyes_Toumi.pdf';},delay+150);
+       later(function(){var c=$('consent');if(c)c.textContent='✓';},delay+450);
+       later(function(){var s=$('stamp');if(s)s.classList.add('on');},delay+900);
+     }},
+    {id:'followup',fr:{n:'Relanceur',s:'suit',r:'Agent 5 · lit mes e-mails toutes les 2 h'},en:{n:'Follow-up',s:'follows up',r:'Agent 5 · reads my email every 2 hours'},
+     what:['Il lit ma boîte Gmail, reconnaît la candidature concernée et classe la réponse : accusé de réception, refus, invitation à un entretien. Sans nouvelles, il relance poliment à J+7 puis J+14.','It reads my Gmail, matches each email to the right application and files the reply: acknowledgment, rejection, interview invitation. With no news, it follows up politely on day 7 and day 14.'],
+     why:['Plus aucune réponse oubliée, et je suis prévenu tout de suite quand un recruteur veut me rencontrer.','No reply gets lost, and I am told right away when a recruiter wants to meet me.'],
+     vis:function(){
+       var M=[[L('Talent Acquisition','Talent Acquisition'),L('Nous avons bien reçu votre candidature…','We have received your application…'),'ok',L('Accusé de réception','Acknowledged')],
+              [L('Ressources humaines','Human Resources'),L('Malheureusement, nous avons retenu…','Unfortunately, we have chosen…'),'no',L('Refus classé','Rejection filed')],
+              ['careers@…',L('Votre code de vérification : 482913','Your verification code: 482913'),'code',L('Code lu','Code read')],
+              [L('Responsable BI','BI Lead'),L('Seriez-vous disponible jeudi pour un échange ?','Are you free on Thursday for a call?'),'yes',L('Entretien : alerte','Interview: alert')]];
+       return '<div class="inbox">'+M.map(function(m){return '<div class="mail"><div><b>'+esc(m[0])+'</b><small>'+esc(m[1])+'</small></div><span class="tag '+m[2]+'">'+m[3]+'</span></div>';}).join('')+'</div>'+
+       '<div class="days"><div><b>J+0</b><span>'+L('candidature envoyée','application sent')+'</span></div><div><b>J+7</b><span>'+L('1re relance','1st follow-up')+'</span></div><div><b>J+14</b><span>'+L('2e relance','2nd follow-up')+'</span></div><div><b>J+30</b><span>'+L('classée sans réponse','filed as no reply')+'</span></div></div>'+
+       kpis([[n(S.totals.followups),L('relances','follow-ups')],[S.totals.response_rate+' %',L('taux de réponse','reply rate')],[n(S.totals.interviews),L('entretiens','interviews')]]);},
+     play:function(){[].slice.call(document.querySelectorAll('.mail')).forEach(function(m,i){later(function(){m.classList.add('on');},300+i*650);});}},
+    {id:'tracker',fr:{n:'Tracker',s:'résume',r:'Agent 6 · point du jour par e-mail'},en:{n:'Tracker',s:'reports',r:'Agent 6 · daily summary by email'},
+     what:['Il tient la base de suivi : chaque offre passe par des statuts (trouvée, retenue, envoyée, relancée, entretien). Chaque matin, il m\'envoie le point du jour et publie mon suivi, chiffré, sur mon dashboard privé.','It keeps the tracking database: each offer moves through statuses (found, kept, sent, followed up, interview). Every morning it emails me a summary and publishes my tracking, encrypted, to my private dashboard.'],
+     why:['Je sais en 10 secondes où j\'en suis, depuis mon téléphone, et je pilote les agents par e-mail (« JH pause »).','I know where I stand in 10 seconds, from my phone, and I control the agents by email ("JH pause").'],
+     vis:function(){var t=S.totals,rows=[[L('Offres lues','Offers read'),t.found],[L('Notées','Scored'),t.analysed],[L('Retenues','Kept'),t.retained],[L('Dossiers prêts','Packs ready'),t.documents],[L('Formulaires remplis','Forms filled'),t.forms_filled+t.applied],[L('Envoyées','Sent'),t.applied],[L('Entretiens','Interviews'),t.interviews]],max=Math.max(1,t.found);
+       return '<div class="funnel">'+rows.map(function(r){return '<div class="fr"><span>'+r[0]+'</span><div class="bar"><i data-w="'+Math.max(r[1]?1.5:0,100*r[1]/max)+'" style="width:0"></i></div><b>'+n(r[1])+'</b></div>';}).join('')+'</div>'+
+       '<div class="lock"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" fill="#16191D"/><path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="#16191D" stroke-width="2.5"/></svg><span>'+L('Le détail (entreprises, lettres, réponses) reste dans mon dashboard privé, chiffré en AES-256. Seule la clé envoyée dans ma boîte mail l\'ouvre.','The details (companies, letters, replies) stay in my private dashboard, encrypted with AES-256. Only the key sent to my inbox opens it.')+'</span></div>';},
+     play:function(){later(function(){[].slice.call(document.querySelectorAll('.fr .bar i')).forEach(function(b){b.style.width=b.dataset.w+'%';});},120);}}
+  ];
+
+  function buildLine(){
+    var line=$('line');line.innerHTML='';
+    STOPS.forEach(function(s,i){var d=s[lang],b=document.createElement('button');b.className='stop';b.setAttribute('role','tab');b.id='tab-'+s.id;
+      b.setAttribute('aria-selected',i===cur);b.innerHTML='<span class="dot">'+(i+1)+'</span><span><b>'+d.n+'</b><small>'+d.s+'</small></span>';
+      b.addEventListener('click',function(){go(i);});line.appendChild(b);});
+    var prog=$('prog');prog.innerHTML=STOPS.map(function(){return '<i></i>';}).join('');
+  }
+  function moveTrain(){var b=$('line').children[cur],dot=b.querySelector('.dot');var wrapBox=$('line').getBoundingClientRect(),r=dot.getBoundingClientRect();
+    $('train').style.transform='translateX('+Math.max(0,r.left-wrapBox.left-40)+'px)';}
+  function render(){
+    timers.forEach(clearTimeout);timers=[];
+    var s=STOPS[cur],d=s[lang],k=lang==='en'?1:0;
+    [].forEach.call($('line').children,function(b,i){b.setAttribute('aria-selected',i===cur);b.tabIndex=i===cur?0:-1;});
+    [].forEach.call($('prog').children,function(p,i){p.classList.toggle('on',i<=cur);});
+    $('panel').setAttribute('aria-labelledby','tab-'+s.id);
+    $('ptext').innerHTML='<span class="no">'+(cur+1)+'</span><h3>'+d.n+'</h3><p class="role">'+d.r+'</p>'+
+      '<dl><dt>'+L('Ce qu\'il fait','What it does')+'</dt><dd>'+s.what[k]+'</dd><dt>'+L('Ce que ça change pour moi','What it changes for me')+'</dt><dd>'+s.why[k]+'</dd></dl>';
+    $('pvis').innerHTML=(S.example?'<p class="cap"><b>'+L('Exemple','Example')+'</b> : '+L('les vrais chiffres s\'affichent dès le premier passage des agents.','real numbers appear after the agents\' first run.')+'</p>':'')+s.vis();
+    $('ptext').classList.remove('slide-in');$('pvis').classList.remove('slide-in');void $('ptext').offsetWidth;
+    $('ptext').classList.add('slide-in');$('pvis').classList.add('slide-in');
+    $('prev').disabled=cur===0;
+    $('next').textContent=cur<STOPS.length-1?(narrow()?L('Suivant : ','Next: '):L('Arrêt suivant : ','Next stop: '))+STOPS[cur+1][lang].n:L('Revenir au départ','Back to the start');
+    $('pcount').textContent=(cur+1)+' / '+STOPS.length;
+    moveTrain();
+    if(s.play)s.play();
+  }
+  function go(i){cur=(i+STOPS.length)%STOPS.length;render();
+    var b=$('line').children[cur];if(b.scrollIntoView&&window.innerWidth<640)b.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'});
+    history.replaceState(null,'','#'+STOPS[cur].id);}
+  $('prev').addEventListener('click',function(){go(cur-1);});
+  $('next').addEventListener('click',function(){go(cur+1);});
+  $('line').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(cur+1);$('line').children[cur].focus();}if(e.key==='ArrowLeft'){go(cur-1);$('line').children[cur].focus();}});
+  var tx=null;$('panel').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  $('panel').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1));tx=null;});
+  window.addEventListener('resize',moveTrain);
+
+  /* ---------- chiffres ---------- */
+  function buildImpact(){
+    var t=S.totals;
+    $('impact').innerHTML=[[t.found,L('offres lues et triées','offers read and sorted')],[t.retained,L('retenues, score de 75 ou plus','kept, score 75 or more')],[t.documents,L('CV et lettres adaptés','tailored CVs and letters')],[t.applied||(t.forms_filled+t.applied),t.applied?L('candidatures envoyées','applications sent'):L('formulaires remplis en simulation','forms filled in dry run')]]
+      .map(function(k){return '<div><strong>'+n(k[0])+'</strong><span>'+k[1]+'</span></div>';}).join('');
+    $('daily').innerHTML=bars(S.daily,150)+'<div class="legend" style="margin-top:8px"><span><i style="background:#16191D"></i>'+L('offres trouvées par jour (30 derniers jours)','offers found per day (last 30 days)')+'</span><span><i style="background:#D52B1E"></i>'+L('retenues','kept')+'</span></div>';
+  }
+
+  /* ---------- langue ---------- */
+  var nodes=[].slice.call(document.querySelectorAll('[data-en]'));nodes.forEach(function(el){el.dataset.fr=el.innerHTML;});
+  function setLang(l){lang=l;document.documentElement.lang=l;
+    nodes.forEach(function(el){el.innerHTML=l==='en'?el.dataset.en:el.dataset.fr;});
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===l);});
+    try{localStorage.setItem('lang',l);}catch(e){}
+    if(S){buildLine();render();buildBoard();buildImpact();}}
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.set);});});
+
+  function start(data){
+    S=data;var h=location.hash.slice(1),i=STOPS.findIndex(function(s){return s.id===h;});if(i>=0)cur=i;
+    var saved=null;try{saved=localStorage.getItem('lang');}catch(e){}
+    buildLine();buildBoard();buildImpact();render();
+    if(saved==='en')setLang('en');
+    if(i>=0)setTimeout(function(){$('ligne').scrollIntoView();},50);
+  }
+  fetch(DATA,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(d){if(!d.totals||!d.totals.found)throw 0;start(d);}).catch(function(){start(EXAMPLE);});
+})();
+</script>
+</body>
+</html>

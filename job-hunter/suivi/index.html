@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1C2431">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon suivi">
+<title>Mon suivi · Job Hunter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D52B1E'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/lyes-toumi.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3F4F1;--ink:#16191D;--slate:#59626D;--rule:#D6D9D3;--red:#D52B1E;--board:#1C2431;--board-ink:#F1F1E8;--board-dim:#8D97A6;--amber:#FFD84D;--white:#fff;--green:#1F7A4D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.top{background:var(--board);color:var(--board-ink);padding:16px 0 14px;padding-top:calc(16px + env(safe-area-inset-top))}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-stretch:85%;font-size:24px;font-weight:800;line-height:1.1}
+.top p{font-size:14px;color:var(--board-dim);margin-top:4px}
+.top p b{color:var(--amber);font-weight:600}
+.pill{font-size:13px;font-weight:700;padding:5px 10px;border:2px solid var(--amber);color:var(--amber);white-space:nowrap;text-decoration:none}
+.pill.off{border-color:var(--red);color:#fff;background:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--white);border-bottom:1px solid var(--rule)}
+.kpis div{padding:12px 10px;border-right:1px solid var(--rule)}
+.kpis div:last-child{border-right:0}
+.kpis strong{display:block;font-stretch:110%;font-size:26px;font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis div:first-child strong{color:var(--red)}
+.kpis span{font-size:12.5px;color:var(--slate);line-height:1.25;display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none}
+.tabs button{flex:none;border:2px solid var(--ink);background:none;padding:7px 12px;font-size:15px;font-weight:650}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.tabs b{font-variant-numeric:tabular-nums;margin-left:4px;font-weight:800}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools input{flex:1;border:1px solid var(--rule);background:var(--white);padding:9px 12px;font:inherit;min-width:0}
+.list{display:grid;gap:8px;padding-bottom:24px}
+.job{background:var(--white);border-left:5px solid var(--rule)}
+.job.s-needs_you{border-left-color:var(--red)}.job.s-ready{border-left-color:var(--amber)}
+.job.s-applied,.job.s-followed_up{border-left-color:var(--ink)}.job.s-interview,.job.s-offer{border-left-color:var(--green)}
+.job summary{list-style:none;display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:12px 14px;cursor:pointer;align-items:start}
+.job summary::-webkit-details-marker{display:none}
+.score{font-stretch:110%;font-size:22px;font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
+.score.hi{color:var(--red)}
+.job h2{font-size:16.5px;font-weight:700;line-height:1.25}
+.meta{font-size:14px;color:var(--slate);margin-top:2px}
+.st{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 7px;border:1.5px solid currentColor;margin-right:6px}
+.st.needs_you{color:var(--red)}.st.interview,.st.offer{color:var(--green)}
+.body{padding:0 14px 14px 72px;display:grid;gap:12px;font-size:15px}
+.body .why{max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font-size:13px;padding:2px 8px;border:1px solid var(--ink)}
+.chips.miss span{border-style:dashed;color:var(--slate);border-color:var(--slate)}
+.note{background:#FFF3F2;border-left:3px solid var(--red);padding:8px 10px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:none;padding:7px 12px;font-size:14.5px;font-weight:650;text-decoration:none;min-height:40px}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45}
+.letter{white-space:pre-wrap;background:var(--paper);border:1px solid var(--rule);padding:12px;font-size:14.5px;max-height:320px;overflow:auto}
+.hint{font-size:13.5px;color:var(--slate)}
+.empty,.gate{background:var(--white);padding:22px;margin:16px 0;border-left:5px solid var(--red)}
+.gate h2{font-size:20px;margin-bottom:6px}
+.events{display:grid;gap:0;background:var(--white);margin-bottom:24px}
+.events div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:8px 12px;border-top:1px solid var(--rule);font-size:14px}
+.events time{color:var(--slate);font-variant-numeric:tabular-nums}
+.foot{font-size:13.5px;color:var(--slate);padding:8px 0 28px}
+@media (max-width:620px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis div:nth-child(3){border-right:0}
+  .kpis div:nth-child(n+4){border-top:1px solid var(--rule)}
+  .body{padding-left:14px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Mon suivi de candidatures</h1><p id="fresh">Chargement…</p></div>
+  <a class="pill" id="pause" href="#">…</a>
+</div></header>
+<div class="kpis" id="kpis"></div>
+<main class="wrap">
+  <div id="gate" class="gate" hidden>
+    <h2>Ouvre le lien reçu par e-mail</h2>
+    <p>Ce suivi est chiffré. La clé se trouve dans le lien « Ouvrir mon suivi » de ton e-mail « [Job Hunter] Point du jour ». Ouvre-le une fois sur ce téléphone : il s'en souviendra.</p>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div class="tools"><input id="q" type="search" placeholder="Chercher un poste ou une entreprise" aria-label="Chercher"></div>
+  <div class="list" id="list"></div>
+  <h2 style="font-size:18px;margin:8px 0">Journal des agents</h2>
+  <div class="events" id="events"></div>
+  <p class="foot">Les boutons d'action préparent un e-mail à toi-même (« JH … ») : envoie-le, les agents l'appliquent à leur prochain passage, dans les 2 heures. <a href="../">Page publique du projet</a></p>
+</main>
+<script>
+(function(){
+  var BASE='https://raw.githubusercontent.com/Toumil94/job-hunter-ai/data/private/';
+  var D=null,K=null,tab='todo',q='';
+  var LABEL={new:'Nouvelle',off_target:'Hors cible',to_apply:'À postuler',ready:'Dossier prêt',needs_you:'À finir par toi',applied:'Postulé',followed_up:'Relancé',interview:'Entretien',offer:'Offre',rejected:'Refus',ghosted:'Sans réponse',skipped:'Écartée',failed:'Erreur'};
+  var TABS=[['todo','À faire',['needs_you','ready','to_apply']],['decide','À décider',['new']],['apps','Candidatures',['applied','followed_up','interview','offer','rejected','ghosted']],['all','Toutes',null]];
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+  function date(iso){if(!iso)return '';try{return new Intl.DateTimeFormat('fr-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'}).format(new Date(iso));}catch(e){return iso.slice(0,10);}}
+  function ago(iso){var m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' j';}
+
+  /* ---------- clé : lien reçu par e-mail, gardée sur ce téléphone ---------- */
+  var m=location.hash.match(/k=([A-Za-z0-9_-]+)/);
+  var raw=m?m[1]:null;
+  try{if(raw)localStorage.setItem('jh-key',raw);else raw=localStorage.getItem('jh-key');}catch(e){}
+  if(m)history.replaceState(null,'',location.pathname);
+  if(!raw){$('gate').hidden=false;$('fresh').textContent='Clé absente';return;}
+
+  function decrypt(json){
+    var d=typeof json==='string'?JSON.parse(json):json;
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},K,b64(d.ct));
+  }
+  crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']).then(function(k){K=k;
+    return fetch(BASE+'data.enc.json?t='+Date.now(),{cache:'no-store'});
+  }).then(function(r){if(!r.ok)throw new Error('pas encore de données');return r.json();})
+    .then(decrypt).then(function(buf){D=JSON.parse(new TextDecoder().decode(buf));render();})
+    .catch(function(e){$('fresh').textContent=e.name==='OperationError'?'Clé invalide : rouvre le lien du dernier e-mail.':'Pas encore de données publiées : reviens après le prochain passage des agents.';
+      if(e.name==='OperationError'){try{localStorage.removeItem('jh-key');}catch(_){} $('gate').hidden=false;}});
+
+  /* ---------- actions par e-mail ---------- */
+  function mailto(subject){return 'mailto:'+encodeURIComponent(D.me||'')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent('Commande pour les agents Job Hunter. Envoie cet e-mail tel quel.');}
+
+  function render(){
+    $('fresh').innerHTML='Mis à jour il y a <b>'+ago(D.generated_at)+'</b> · '+(D.mode==='live'?'envoi réel':'mode simulation');
+    var p=$('pause');p.textContent=D.paused?'En pause · reprendre':'Mettre en pause';p.className='pill'+(D.paused?' off':'');p.href=mailto(D.paused?'JH reprise':'JH pause');
+    var J=D.jobs,c=function(st){return J.filter(function(j){return st.indexOf(j.status)>=0;}).length;};
+    var sent=J.filter(function(j){return j.applied_at;}),ans=sent.filter(function(j){return ['interview','offer','rejected'].indexOf(j.status)>=0;});
+    var week=J.filter(function(j){return Date.now()-new Date(j.found_at)<7*864e5;}).length;
+    $('kpis').innerHTML=[[c(['needs_you']),'à finir par toi'],[week,'offres (7 j)'],[sent.length,'candidatures'],[(sent.length?Math.round(100*ans.length/sent.length):0)+' %','réponses'],[c(['interview','offer']),'entretiens']]
+      .map(function(k){return '<div><strong>'+k[0]+'</strong><span>'+k[1]+'</span></div>';}).join('');
+    $('tabs').innerHTML=TABS.map(function(t){var n=t[2]?c(t[2]):J.length;return '<button role="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'<b>'+n+'</b></button>';}).join('');
+    [].forEach.call($('tabs').children,function(b){b.onclick=function(){tab=b.dataset.t;render();};});
+    var T=TABS.filter(function(t){return t[0]===tab;})[0][2];
+    var list=J.filter(function(j){return !T||T.indexOf(j.status)>=0;})
+      .filter(function(j){return !q||(j.title+' '+j.company+' '+j.location).toLowerCase().indexOf(q)>=0;})
+      .sort(function(a,b){return tab==='apps'?(b.applied_at||'').localeCompare(a.applied_at||''):(b.score||0)-(a.score||0);});
+    $('list').innerHTML=list.length?list.slice(0,150).map(card).join(''):'<div class="empty">Rien ici pour l\'instant.</div>';
+    [].forEach.call(document.querySelectorAll('[data-doc]'),function(b){b.onclick=function(){openDoc(b);};});
+    var names={};J.forEach(function(j){names[j.id]=j.title+' · '+j.company;});
+    $('events').innerHTML=(D.events||[]).slice(0,60).map(function(e){var d=e.detail||{};
+      var what=e.kind==='status'?('→ '+(LABEL[d.to]||d.to)+(d.reason?' ('+d.reason+')':'')):e.kind==='analyzed'?('notée '+d.score+'/100'):e.kind==='email'?('e-mail : '+(d.summary||d.subject||'')):e.kind;
+      return '<div><time>'+date(e.at)+'</time><span>'+esc(names[e.job_id]||'')+' <b>'+esc(what)+'</b></span></div>';}).join('');
+  }
+  function card(j){
+    var a=j.analysis||{},docs=j.docs||{},link=j.apply_url||j.url;
+    var acts=[];
+    if(['new','ready','needs_you','skipped','off_target'].indexOf(j.status)>=0)acts.push('<a class="btn solid" href="'+mailto('JH postuler '+j.id)+'">Faire postuler</a>');
+    if(['applied','followed_up','interview','offer','rejected','ghosted'].indexOf(j.status)<0)acts.push('<a class="btn" href="'+mailto('JH postule '+j.id)+'">J\'ai postulé</a>');
+    if(['applied','followed_up','ghosted'].indexOf(j.status)>=0)acts.push('<a class="btn" href="'+mailto('JH entretien '+j.id)+'">Entretien</a><a class="btn" href="'+mailto('JH refus '+j.id)+'">Refus</a>');
+    if(['new','ready','needs_you','to_apply'].indexOf(j.status)>=0)acts.push('<a class="btn" href="'+mailto('JH ecarter '+j.id)+'">Écarter</a>');
+    var files=[['cv','CV'],['letter','Lettre'],['shot','Capture']].filter(function(f){return docs[f[0]];})
+      .map(function(f){return '<button class="btn" data-doc="'+docs[f[0]].file+'" data-name="'+esc(docs[f[0]].name)+'">'+f[1]+'</button>';}).join('');
+    return '<details class="job s-'+j.status+'"><summary><span class="score'+((j.score||0)>=75?' hi':'')+'">'+(j.score==null?'–':j.score)+'</span><div><h2>'+esc(j.title)+'</h2>'+
+      '<p class="meta"><span class="st '+j.status+'">'+(LABEL[j.status]||j.status)+'</span>'+esc(j.company)+' · '+esc(j.location||'')+(j.applied_at?' · envoyée le '+date(j.applied_at):' · trouvée le '+date(j.found_at))+'</p></div></summary>'+
+      '<div class="body">'+(j.notes?'<p class="note">'+esc(j.notes)+'</p>':'')+(a.why?'<p class="why">'+esc(a.why)+'</p>':'')+
+      (a.matched_skills?'<div class="chips">'+a.matched_skills.map(function(s){return '<span>'+esc(s)+'</span>';}).join('')+'</div>':'')+
+      (a.missing_skills&&a.missing_skills.length?'<div class="chips miss">'+a.missing_skills.map(function(s){return '<span>'+esc(s)+'</span>';}).join('')+'</div>':'')+
+      '<div class="row">'+(link?'<a class="btn red" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Ouvrir l\'offre</a>':'')+files+'</div>'+
+      (acts.length?'<div class="row">'+acts.join('')+'</div><p class="hint">Les boutons ouvrent un e-mail à toi-même : envoie-le, c\'est appliqué dans les 2 h.</p>':'')+
+      (j.letter_text?'<details><summary class="hint" style="cursor:pointer">Lire la lettre</summary><div class="letter">'+esc(j.letter_text)+'</div></details>':'')+
+      '<p class="hint">Réf. '+j.id+(j.ats?' · via '+esc(j.ats):'')+(j.followups?' · '+j.followups+' relance(s)':'')+'</p></div></details>';
+  }
+  function openDoc(btn){
+    var win=window.open('','_blank');btn.disabled=true;
+    fetch(BASE+'docs/'+btn.dataset.doc+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(decrypt).then(function(buf){
+      var type=/\.pdf$/i.test(btn.dataset.name)?'application/pdf':'image/jpeg';
+      var url=URL.createObjectURL(new Blob([buf],{type:type}));
+      if(win)win.location.href=url;else location.href=url;
+    }).catch(function(){if(win)win.close();alert('Document indisponible pour le moment.');}).finally(function(){btn.disabled=false;});
+  }
+  $('q').addEventListener('input',function(e){q=e.target.value.toLowerCase().trim();if(D)render();});
+})();
+</script>
+</body>
+</html>

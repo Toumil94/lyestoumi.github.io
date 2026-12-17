@@ -1,3 +1,11 @@
 [build]
   publish = "."
   command = ""
+
+# Suivi privé des candidatures : jamais indexé, jamais de référent transmis
+[[headers]]
+  for = "/job-hunter/suivi/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
